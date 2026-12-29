@@ -2,9 +2,9 @@
 
 <img src="assets/banner.webp" width="100%" alt="Soubediya Ali, Cybersecurity Student" />
 
-<a href="https://www.linkedin.com/in/soubediya-ali-052715306/"><img src="assets/btn-linkedin.webp" height="42" alt="LinkedIn" /></a>
-<img src="assets/btn-discord.webp" height="42" alt="Discord: soupseller55" />
-<a href="https://soubu.github.io/pumppulse/"><img src="assets/btn-pumppulse.webp" height="42" alt="See PumpPulse live" /></a>
+<h3><a href="https://www.linkedin.com/in/soubediya-ali-052715306/">𝕷𝖎𝖓𝖐𝖊𝖉𝕴𝖓</a> &nbsp;✦&nbsp; <a href="https://soubu.github.io/pumppulse/">𝕾𝖊𝖊 𝕻𝖚𝖒𝖕𝕻𝖚𝖑𝖘𝖊 𝖑𝖎𝖛𝖊</a></h3>
+
+𝕯𝖎𝖘𝖈𝖔𝖗𝖉: <code>soupseller55</code>
 
 <br />
 
@@ -21,7 +21,25 @@
 <br />
 
 <img src="assets/head-commits.webp" width="100%" alt="My Commits" />
-<img src="assets/commits.svg" width="100%" alt="Chart of my public commits over the last 12 months" />
+
+</div>
+
+<!-- commits:start -->
+<table align="center"><tr>
+<td align="center" width="280"><h2>𝟓𝟖</h2>𝕮𝖔𝖒𝖒𝖎𝖙𝖘 𝖙𝖍𝖎𝖘 𝖞𝖊𝖆𝖗</td>
+<td align="center" width="280"><h2>𝟖</h2>𝕽𝖊𝖕𝖔𝖘𝖎𝖙𝖔𝖗𝖎𝖊𝖘</td>
+<td align="center" width="280"><h2>𝟐</h2>𝕱𝖔𝖑𝖑𝖔𝖜𝖊𝖗𝖘</td>
+</tr></table>
+
+<table align="center">
+<tr><td>𝕵𝖆𝖓𝖚𝖆𝖗𝖞</td><td>██</td><td align="right">𝟑</td></tr>
+<tr><td>𝕾𝖊𝖕𝖙𝖊𝖒𝖇𝖊𝖗</td><td>██████</td><td align="right">𝟏𝟎</td></tr>
+<tr><td>𝕺𝖈𝖙𝖔𝖇𝖊𝖗</td><td>████████████████████████</td><td align="right">𝟒𝟏</td></tr>
+<tr><td>𝕹𝖔𝖛𝖊𝖒𝖇𝖊𝖗</td><td>██</td><td align="right">𝟒</td></tr>
+</table>
+<!-- commits:end -->
+
+<div align="center">
 
 <br />
 

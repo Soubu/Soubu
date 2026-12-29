@@ -1,31 +1,23 @@
-"""Draws assets/commits.svg: a gothic chart of public commits, month by month.
+"""Rewrites the commit section of README.md with public commits, month by month.
 
-Run by .github/workflows/chronicle.yml. Needs fonttools and GITHUB_TOKEN.
+Run by .github/workflows/chronicle.yml. Needs only GITHUB_TOKEN.
 """
-import json, os, sys, urllib.parse, urllib.request
+import json, os, re, sys, urllib.parse, urllib.request
 from datetime import date
 from pathlib import Path
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.ttLib import TTFont
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE.parents[1] / "assets" / "commits.svg"
-BONE, DIM, BLACK, RED = "#e9e4d8", "#b9b3a6", "#0b0b0b", "#c2333a"
-font = TTFont(HERE / "PirataOne.ttf")
-cmap, glyphs, upm = font.getBestCmap(), font.getGlyphSet(), font["head"].unitsPerEm
+README = Path(__file__).resolve().parents[2] / "README.md"
+START, END = "<!-- commits:start -->", "<!-- commits:end -->"
 
 
-def text(s, x, y, size, fill=BONE):
-    """Centred text as outlines, so GitHub needs no font."""
-    k, pen_x, parts = size / upm, 0, []
-    for ch in s:
-        name = cmap.get(ord(ch), ".notdef")
-        pen = SVGPathPen(glyphs, lambda v: f"{v:.0f}")
-        glyphs[name].draw(pen)
-        parts.append(f'<path transform="translate({pen_x},0)" d="{pen.getCommands()}"/>')
-        pen_x += glyphs[name].width
-    left = x - pen_x * k / 2
-    return f'<g fill="{fill}" transform="translate({left:.1f},{y}) scale({k:.4f},{-k:.4f})">{"".join(parts)}</g>'
+def gothic(s):
+    """Plain letters to Unicode bold Fraktur, digits to bold."""
+    def one(c):
+        if "A" <= c <= "Z": return chr(0x1D56C + ord(c) - 65)
+        if "a" <= c <= "z": return chr(0x1D586 + ord(c) - 97)
+        if "0" <= c <= "9": return chr(0x1D7CE + ord(c) - 48)
+        return c
+    return "".join(map(one, s))
 
 
 def api(path):
@@ -57,24 +49,22 @@ def fetch(user, months):
     return days, u["public_repos"], u["followers"]
 
 
-def draw(days, repos, followers, months):
+def section(days, repos, followers, months):
     counts = [sum(d.startswith(m) for d in days) for m in months]
-    top, peak = max(counts + [1]), max(counts)
-    x0, step, base, high = 70, 78.2, 440, 210
-    s = [f'<rect width="1000" height="510" fill="{BLACK}"/>']
-    for i, (n, label) in enumerate([(sum(counts), "Commits this year"), (repos, "Repositories"), (followers, "Followers")]):
-        cx = 180 + i * 320
-        s += [text(str(n), cx, 88, 84), text(label, cx, 130, 32, DIM)]
-    s.append(f'<path d="M40 {base}H960" stroke="{BONE}" stroke-width="2"/>')
-    for i, (m, n) in enumerate(zip(months, counts)):
-        cx = x0 + i * step
-        if n:  # each month is a spire
-            h, w = 26 + (high - 26) * n / top, 22
-            s.append(f'<path d="M{cx-w:.1f} {base}Q{cx-3:.1f} {base-h*.35:.1f} {cx:.1f} {base-h:.1f}Q{cx+3:.1f} {base-h*.35:.1f} {cx+w:.1f} {base}Z" fill="{RED if n == peak else BONE}"/>')
-            s.append(text(str(n), cx, round(base - h - 10, 1), 32))
-        s.append(text(date(int(m[:4]), int(m[5:]), 1).strftime("%b"), cx, base + 42, 32, DIM))
-    title = f"{sum(counts)} commits in 12 months, {repos} repositories, {followers} followers"
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 510" role="img"><title>{title}</title>{"".join(s)}</svg>\n'
+    top = max(counts + [1])
+    stats = [(sum(counts), "Commits this year"), (repos, "Repositories"), (followers, "Followers")]
+    cells = "\n".join(f'<td align="center" width="280"><h2>{gothic(str(n))}</h2>{gothic(t)}</td>' for n, t in stats)
+    rows = "\n".join(  # months without commits are left out
+        f'<tr><td>{gothic(date(int(m[:4]), int(m[5:]), 1).strftime("%B"))}</td>'
+        f'<td>{"█" * max(1, round(24 * n / top))}</td><td align="right">{gothic(str(n))}</td></tr>'
+        for m, n in zip(months, counts) if n)
+    return f"""<table align="center"><tr>
+{cells}
+</tr></table>
+
+<table align="center">
+{rows}
+</table>"""
 
 
 if __name__ == "__main__":
@@ -84,4 +74,9 @@ if __name__ == "__main__":
         data = d["days"], d["repos"], d["followers"]
     else:
         data = fetch(os.environ["GITHUB_REPOSITORY_OWNER"], months)
-    OUT.write_text(draw(*data, months))
+    old = README.read_text(encoding="utf-8")
+    new, n = re.subn(re.escape(START) + ".*?" + re.escape(END),
+                     lambda _: f"{START}\n{section(*data, months)}\n{END}", old, flags=re.S)
+    if n != 1:
+        sys.exit("README.md needs exactly one commits:start / commits:end pair")
+    README.write_text(new, encoding="utf-8")
